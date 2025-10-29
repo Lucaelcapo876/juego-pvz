@@ -1,24 +1,21 @@
 package juego;
 
-
-import java.awt.Color;
-
 import entorno.Entorno;
 import entorno.InterfaceJuego;
 
 public class Juego extends InterfaceJuego
 {
-	// El objeto Entorno que controla el tiempo y otros
 	private Entorno entorno;
 	Cuadricula cua;
 	Regalo[] regalos;
 	Planta[]plantas;
+	Zombie[] zombies;
+	
 	// Variables y métodos propios de cada grupo
 	// ...
 
 	Juego()
 	{
-		// Inicializa el objeto entorno
 		this.entorno = new Entorno(this, "Proyecto para TP", 800, 600);
 		cua=new Cuadricula(50,150,entorno);
 		regalos=new Regalo[5];
@@ -27,6 +24,8 @@ public class Juego extends InterfaceJuego
 		}
 		plantas=new Planta[15];
 		plantas[0]=new Planta(50,50,entorno);		
+		zombies = new Zombie[15];
+		
 		// Inicializar lo que haga falta para el juego
 		// ...
 
@@ -164,6 +163,21 @@ public class Juego extends InterfaceJuego
 				}
 			}
 		}
+		
+		for (int i = 0; i < this.zombies.length; i++) {
+			if (this.zombies[i] != null) {
+				this.zombies[i].mover();
+				this.zombies[i].dibujar();
+				
+				if (this.zombies[i].x < 0) {
+					this.zombies[i] = null;
+				}
+			}
+		}
+		
+		if (Math.random() < 0.009) {
+			crearZombie();
+		}
 
 		if(!plantasNoPlantadas(this.plantas)) {
 			crearPlanta(this.plantas);
@@ -188,7 +202,19 @@ public class Juego extends InterfaceJuego
 			}
 		}
 	}
-
+	
+	private void crearZombie() {
+		for (int i = 0; i < this.zombies.length; i++) {
+			if (this.zombies[i] == null) {
+				double x = entorno.ancho() + 50;
+				int filaAleatoria = (int)(Math.random() * 5);
+				double y = this.cua.corY[filaAleatoria];
+				int vida = 2;
+				this.zombies[i] = new Zombie(x, y, vida, this.entorno);
+				return;
+			}
+		}
+	}
 
 	@SuppressWarnings("unused")
 	public static void main(String[] args)
