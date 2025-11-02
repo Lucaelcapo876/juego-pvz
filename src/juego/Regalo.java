@@ -17,7 +17,7 @@ public class Regalo {
 		this.e=e;
 		this.angulo=0.0;
 		regalo=Herramientas.cargarImagen("regalo.png");
-		this.escala=0.45;
+		this.escala=0.07;
 		sentido=true;
 		if(Math.random() < 0.5) {
 			sentido=false;

@@ -13,14 +13,14 @@ public class Zombie {
 	public Zombie(double x, double y, int vida, Entorno e) {
 		this.x = x;
 		this.y = y;
-		this.velocidad = 6;
+		this.velocidad = 2;
 		this.e = e;
 		this.vida = vida;
 		this.imagen = Herramientas.cargarImagen("zombie.png");
 	}
 	
 	public void dibujar() {
-		e.dibujarImagen(imagen, x, y, 0, 0.15);
+		e.dibujarImagen(imagen, x, y, 0, 0.07);
 	}
 	
 	public void mover() {

@@ -15,7 +15,7 @@ public class Planta {
 		this.x = x;
 		this.y = y;
 		this.e = e;
-		this.escala = 0.35;
+		this.escala = 0.07;
 		this.imagen = Herramientas.cargarImagen("planta.png");
 		this.imagenSeleccionada = Herramientas.cargarImagen("plantaSeleccionada.png");
 		this.seleccionada = false;
@@ -24,7 +24,7 @@ public class Planta {
 	
 	public void dibujar() {
 		if(seleccionada) {
-			e.dibujarImagen(imagenSeleccionada, x, y, 0,escala);
+			e.dibujarImagen(imagenSeleccionada, x, y, 0, 0.07);
 		}
 		e.dibujarImagen(imagen, x, y, 0, escala);
 	}

@@ -10,6 +10,7 @@ public class Juego extends InterfaceJuego
 	Regalo[] regalos;
 	Planta[]plantas;
 	Zombie[] zombies;
+	Proyectil[] proyectiles;
 	
 	// Variables y métodos propios de cada grupo
 	// ...
@@ -25,6 +26,8 @@ public class Juego extends InterfaceJuego
 		plantas=new Planta[15];
 		plantas[0]=new Planta(50,50,entorno);		
 		zombies = new Zombie[15];
+		proyectiles = new Proyectil[50];
+		
 		
 		// Inicializar lo que haga falta para el juego
 		// ...
