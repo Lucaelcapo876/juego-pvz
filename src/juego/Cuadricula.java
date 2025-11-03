@@ -2,7 +2,7 @@ package juego;
 
 import java.awt.Image;
 import java.awt.Point;
-
+import java.awt.Color;
 import entorno.Entorno;
 import entorno.Herramientas;
 
@@ -12,6 +12,7 @@ public class Cuadricula {
   Image clara, oscura;
   int[] corX, corY;
   boolean[][] ocupado;
+  
    
   public Cuadricula(double x, double y, Entorno e) {
 	  this.x=x;
@@ -96,6 +97,24 @@ public class Cuadricula {
 		return new Point(jm,im);
 	}
   
+	public void dibujarPantallaVictoria(int tiempoJuego, int enemigosEliminados) {
+	      this.e.dibujarRectangulo(this.e.ancho() / 2, this.e.alto() / 2, this.e.ancho(), this.e.alto(), 0, Color.BLACK);
+	      
+	      this.e.cambiarFont("Niagara Engraved", 250, Color.GREEN);
+	      this.e.escribirTexto("¡GANASTE!", 115, 290);
+	      
+	      int segundos = tiempoJuego / 60;
+	      this.e.cambiarFont("Niagara Engraved", 80, Color.WHITE);
+	      this.e.escribirTexto("Tiempo: " + segundos + "s", 290, 363);
+	      this.e.escribirTexto("Enemigos eliminados: " + enemigosEliminados, 200, 440);
+	  }
+	
+	public void dibujarPantallaDerrota() {
+	      this.e.dibujarRectangulo(this.e.ancho() / 2, this.e.alto() / 2, this.e.ancho(), this.e.alto(), 0, Color.BLACK);
+	      
+	      this.e.cambiarFont("Niagara Engraved", 250, Color.RED);
+	      this.e.escribirTexto("¡PERDISTE!", 110, 290);
+	  }
 }
 
 

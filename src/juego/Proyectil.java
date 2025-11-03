@@ -1,7 +1,6 @@
 package juego;
 import java.awt.Image;
 import entorno.Entorno;
-import entorno.Herramientas;
 
 public class Proyectil {
     double x, y, velocidad;
@@ -10,20 +9,22 @@ public class Proyectil {
     public Proyectil(double x, double y) {
         this.x = x;
         this.y = y;
-        this.velocidad = 10; // Ajusta la velocidad como quieras
-        // this.imagen = Herramientas.cargarImagen("bolaDeFuego.png"); // Necesitarás una imagen
+        this.velocidad = 10;
     }
 
     public void dibujar(Entorno e) {
-        // e.dibujarImagen(imagen, x, y, 0, 0.1);
-        e.dibujarCirculo(x, y, 10, java.awt.Color.ORANGE); // Temporal, mientras no tienes imagen
+        e.dibujarCirculo(x, y, 10, java.awt.Color.ORANGE);
     }
 
     public void mover() {
-        this.x += this.velocidad; // Se mueve a la derecha 
+        this.x += this.velocidad;
     }
 
-    // Getters para colisiones
-    public double getX() { return x; }
-    public double getY() { return y; }
+    public double getX() { 
+    	return x; 
+    }
+    
+    public double getY() { 
+    	return y; 
+    }
 }

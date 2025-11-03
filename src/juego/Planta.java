@@ -11,6 +11,8 @@ public class Planta {
 	Entorno e;
 	boolean seleccionada;
 	boolean plantada;
+	int ticksParaDisparo; // Cuántos frames esperar entre disparos
+	int ticksActuales;
 	public Planta(double x, double y, Entorno e) {
 		this.x = x;
 		this.y = y;
@@ -20,6 +22,8 @@ public class Planta {
 		this.imagenSeleccionada = Herramientas.cargarImagen("plantaSeleccionada.png");
 		this.seleccionada = false;
 		this.plantada = false;
+		this.ticksParaDisparo = 60; 
+		this.ticksActuales = 0;		
 	}
 	
 	public void dibujar() {
@@ -42,4 +46,15 @@ public class Planta {
 		this.y = yM;
 	}
 	
+	public Proyectil tickDisparo() {
+		if (this.plantada) {
+			this.ticksActuales++; // Incrementa el contador en cada frame
+			
+			if (this.ticksActuales >= this.ticksParaDisparo) {
+				this.ticksActuales = 0;
+				return new Proyectil(this.x, this.y);
+			}
+		}
+		return null; // No es hora de disparar
+	}
 }
