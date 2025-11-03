@@ -19,7 +19,7 @@ public class Nuez {
 		this.x = x;
 		this.y = y;
 		this.e = e;
-		this.escala = 0.10; 
+		this.escala = 0.08; 
 		this.imagen = Herramientas.cargarImagen("nuez.png");
 		this.imagenSeleccionada = Herramientas.cargarImagen("nuezSeleccionada.png"); 
 		this.seleccionada = false;
@@ -31,25 +31,25 @@ public class Nuez {
     // Método para manejar la colisión y reducir la resistencia
 	public void recibirGolpe() {
 	    // Solo recibe golpe si el cooldown terminó
-	    if (this.ticksDesdeUltimoGolpe == 0) {
+		if (this.ticksDesdeUltimoGolpe == 0) {
 	        this.resistenciaActual--;
 	        this.ticksDesdeUltimoGolpe = cooldownGolpe;
 	    }
 	}
-	
-	public void bajaCooldown() {
+
+	public void bajaCooldown() {					// Baja el cooldown de daño
 	    // Maneja el cooldown de daño
-	    if (this.ticksDesdeUltimoGolpe > 0) {
-	        this.ticksDesdeUltimoGolpe--;
-	    }
+	    if (this.ticksDesdeUltimoGolpe > 0) {			// Si el cooldown está activo	
+	        this.ticksDesdeUltimoGolpe--;					// Decrementa el contador de cooldown
+		}
 	}
     
-    public boolean fueDestruida() {
-        return this.resistenciaActual <= 0;
+    public boolean fueDestruida() {					// Verifica si la nuez fue destruida
+        return this.resistenciaActual <= 0;			// Si la resistencia actual es menor o igual a 0, la nuez fue destruida
     }
     
-    public double getResistencia() {
-        return this.resistenciaActual;
+    public double getResistencia() {				// Obtiene la resistencia actual de la nuez
+        return this.resistenciaActual;				// Devuelve la resistencia actual
     }
 	
 	public void dibujar() {
@@ -71,6 +71,5 @@ public class Nuez {
 		this.x = xM;
 		this.y = yM;
 	}
-	
 	
 }
