@@ -33,7 +33,7 @@ public class Juego extends InterfaceJuego
 	int cooldownPlanta = 100;
 
 	int ticksProximaNuez;
-	int cooldownNuez = 500;
+	int cooldownNuez = 400;
 	
 	// ...
 
@@ -139,6 +139,7 @@ public class Juego extends InterfaceJuego
 			    }
 			}
 		}
+		
 		// Dibuja las nueces
 		for(int ite=0;ite < nueces.length;ite ++ ) {
 			if(nueces[ite] != null) { // Si la nuez existe
@@ -262,16 +263,18 @@ public class Juego extends InterfaceJuego
 							}
 							plantas[ite].arrastrar(cua.corX[indiceX],cua.corY[indiceY]);		// Mueve la planta a la celda más cercana
 							cua.ocupado[indiceX][indiceY] = true;								// Marca la celda como ocupada
-							plantas[ite].plantada = true;										// Marca la planta como plantada
+							plantas[ite].plantada = true;											// Marca la planta como plantada
+							this.ticksProximaPlanta = this.tiempoJuego + this.cooldownPlanta;
 						}
 					}
 				}
 			}
+			
 			for(int ite=0; ite < this.nueces.length;ite++) {					// Recorre las nueces
 				if (nueces[ite] != null) {											// Si la nuez existe y
 					if(nueces[ite].seleccionada) {										// Si la nuez está seleccionada y
 						if(entorno.mouseY() < 70 && !nueces[ite].plantada ) {				// Si el mouse está en la barra superior y la nuez no está plantada
-							nueces[ite].arrastrar(50, 50);							// Vuelve la nuez a su posición inicial
+							nueces[ite].arrastrar(150, 50);							// Vuelve la nuez a su posición inicial
 						}
 						else {														// Si no está en la barra superior
 							int indiceX = cua.cercanoL(entorno.mouseX(), entorno.mouseY()).x;		// Obtiene el índice más cercano en X
@@ -281,7 +284,8 @@ public class Juego extends InterfaceJuego
 							}
 							nueces[ite].arrastrar(cua.corX[indiceX],cua.corY[indiceY]);		// Mueve la nuez a la celda más cercana
 							cua.ocupado[indiceX][indiceY] = true;								// Marca la celda como ocupada
-							nueces[ite].plantada = true;										// Marca la nuez como plantada
+							nueces[ite].plantada = true;				// Marca la nuez como plantada
+							this.ticksProximaNuez = this.tiempoJuego + this.cooldownNuez;
 						}
 					}
 				}
@@ -369,6 +373,67 @@ public class Juego extends InterfaceJuego
 				}
 			}
 		}
+		
+		// Movimiento de nueces con las flechas del teclado						
+				for(int ite=0; ite < nueces.length;ite++) {			// Recorre las nueces
+					if(nueces[ite] != null) {							// Si la nuez existe y
+						if(entorno.sePresiono(entorno.TECLA_ARRIBA) || entorno.sePresiono('w')){		// Si se presionó la flecha arriba o 'w'
+							if(this.nueces[ite].seleccionada && this.nueces[ite].plantada) {	// Si la nuez está seleccionada y plantada
+								int indiceX = cua.cercano(nueces[ite].x, nueces[ite].y).x;	// Obtiene el índice X de la nuez
+								int indiceY = cua.cercano(nueces[ite].x, nueces[ite].y).y;	// Obtiene el índice Y de la nuez
+								if(indiceY >= 1 && !this.cua.ocupado[indiceX][indiceY-1]) {		// Si no está en la fila superior y la celda de arriba no está ocupada
+									this.cua.ocupado[indiceX][indiceY] = false;						// Marca la celda actual como desocupada
+									this.cua.ocupado[indiceX][indiceY-1] = true;					// Marca la celda de arriba como ocupada
+									this.nueces[ite].y -= 100 ;									// Mueve la nuez hacia arriba
+								}
+							}
+						}
+
+
+						// Mover ABAJO						
+						if(entorno.sePresiono(entorno.TECLA_ABAJO) || entorno.sePresiono('s')){		// Si se presionó la flecha abajo o 's'
+							if(this.nueces[ite].seleccionada && this.nueces[ite].plantada ) {		// Si la nuez está seleccionada y plantada
+								int indiceX = cua.cercano(nueces[ite].x, nueces[ite].y).x;			// Obtiene el índice X de la nuez
+								int indiceY = cua.cercano(nueces[ite].x, nueces[ite].y).y;			// Obtiene el índice Y de la nuez
+								if(indiceY <= 3 && !this.cua.ocupado[indiceX][indiceY+1]) {				// Si no está en la fila inferior y la celda de abajo no está ocupada
+									this.cua.ocupado[indiceX][indiceY] = false;								// Marca la celda actual como desocupada
+									this.cua.ocupado[indiceX][indiceY+1] = true;							// Marca la celda de abajo como ocupada
+									this.nueces[ite].y += 100 ;											// Mueve la nuez hacia abajo
+								}
+							}	
+						}
+
+
+						// Mover DERECHA						
+						if(entorno.sePresiono(entorno.TECLA_DERECHA) || entorno.sePresiono('d')) {		// Si se presionó la flecha derecha o 'd'
+							if(this.nueces[ite].seleccionada && this.nueces[ite].plantada) {		// Si la nuez está seleccionada y plantada
+								int indiceX = cua.cercano(nueces[ite].x, nueces[ite].y).x;			// Obtiene el índice X de la nuez
+								int indiceY = cua.cercano(nueces[ite].x, nueces[ite].y).y;			// Obtiene el índice Y de la nuez
+								if(indiceX <= 6 && !this.cua.ocupado[indiceX+1][indiceY]) {				// Si no está en la columna derecha y la celda de la derecha no está ocupada
+									this.cua.ocupado[indiceX][indiceY] = false;								// Marca la celda actual como desocupada
+									this.cua.ocupado[indiceX+1][indiceY] = true;							// Marca la celda de la derecha como ocupada
+									this.nueces[ite].x += 100 ;											// Mueve la nuez hacia la derecha
+								}
+
+							}
+						}
+
+
+						// Mover IZQUIERDA						
+						if(entorno.sePresiono(entorno.TECLA_IZQUIERDA) || entorno.sePresiono('a')) {	// Si se presionó la flecha izquierda o 'a'
+							if(this.nueces[ite].seleccionada && this.nueces[ite].plantada) {		// Si la nuez está seleccionada y plantada
+								int indiceX = cua.cercano(nueces[ite].x, nueces[ite].y).x;			// Obtiene el índice X de la nuez
+								int indiceY = cua.cercano(nueces[ite].x, nueces[ite].y).y;			// Obtiene el índice Y de la nuez
+								if(indiceX > 1 && !this.cua.ocupado[indiceX-1][indiceY]) {				// Si no está en la columna izquierda y la celda de la izquierda no está ocupada
+									this.cua.ocupado[indiceX][indiceY] = false;								// Marca la celda actual como desocupada
+									this.cua.ocupado[indiceX-1][indiceY] = true;							// Marca la celda de la izquierda como ocupada
+									this.nueces[ite].x -= 100 ;											// Mueve la nuez hacia la izquierda
+
+								}
+							}	
+						}
+					}
+				}
 		
 		// Mueve y dibuja los zombies				
 		for (int i = 0; i < this.zombies.length; i++) {			// Recorre los zombies

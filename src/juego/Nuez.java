@@ -54,7 +54,7 @@ public class Nuez {
 	
 	public void dibujar() {
 		if(seleccionada) {
-			e.dibujarImagen(imagenSeleccionada, x, y, 0,escala);
+			e.dibujarImagen(imagenSeleccionada, x, y, 0, 0.085);
 		}
 		e.dibujarImagen(imagen, x, y, 0, escala);
 	}
