@@ -101,7 +101,7 @@ public class Cuadricula {
 	      this.e.dibujarRectangulo(this.e.ancho() / 2, this.e.alto() / 2, this.e.ancho(), this.e.alto(), 0, Color.BLACK);
 	      
 	      this.e.cambiarFont("Niagara Engraved", 250, Color.GREEN);
-	      this.e.escribirTexto("Â¡GANASTE!", 115, 290);
+	      this.e.escribirTexto("¡GANASTE!", 115, 290);
 	      
 	      int segundos = tiempoJuego / 60;
 	      this.e.cambiarFont("Niagara Engraved", 80, Color.WHITE);
@@ -113,7 +113,7 @@ public class Cuadricula {
 	      this.e.dibujarRectangulo(this.e.ancho() / 2, this.e.alto() / 2, this.e.ancho(), this.e.alto(), 0, Color.BLACK);
 	      
 	      this.e.cambiarFont("Niagara Engraved", 250, Color.RED);
-	      this.e.escribirTexto("Â¡PERDISTE!", 110, 290);
+	      this.e.escribirTexto("¡PERDISTE!", 110, 290);
 	  }
 }
 

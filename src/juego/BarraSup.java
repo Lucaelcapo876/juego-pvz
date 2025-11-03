@@ -13,21 +13,21 @@ public class BarraSup {
 
     /**
      * Dibuja la barra de estado del juego con el tiempo y el contador de zombies.
-     * @param tiempoJuego El contador de ticks total del juego.
-     * @param enemigosEliminados El número de zombies derrotados.
+     * tiempoJuego El contador de ticks total del juego.
+     * enemigosEliminados El número de zombies derrotados.
      */
     public void dibujar(int tiempoJuego, int enemigosEliminados) {
 
-        int segundos = tiempoJuego / 60; // Convertir ticks a segundos
+        int segundos = tiempoJuego / 100; // Convertir ticks a segundos
         
         // Configurar fuente
-        this.e.cambiarFont("Arial", 20, Color.WHITE);
+        this.e.cambiarFont("Niagara Engraved", 40, Color.WHITE);
 
         // Posiciones en la parte superior derecha
-        // Zombies eliminados (posición X=600)
+        // Zombies eliminados (posición X=550)
         this.e.escribirTexto("Zombies eliminados: " + enemigosEliminados, 550, 40);
         
-        // Tiempo transcurrido (posición X=720, más a la derecha)
+        // Tiempo transcurrido (posición X=550, más a la derecha)
         this.e.escribirTexto("Tiempo: " + segundos + "s", 550, 70);
     }
 }
