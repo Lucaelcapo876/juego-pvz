@@ -11,6 +11,7 @@ public class Juego extends InterfaceJuego
 	Planta[]plantas;
 	Zombie[] zombies;
 	Proyectil[] proyectiles;
+	BarraSup estadoHud;
 	int estadoJuego; 
 	int JUGANDO = 0;
 	int GANADO = 1;
@@ -36,7 +37,8 @@ public class Juego extends InterfaceJuego
 		zombies = new Zombie[15];
 		proyectiles = new Proyectil[50];
 
-
+		this.estadoHud = new BarraSup(this.entorno);
+		
 		this.estadoJuego = JUGANDO;
 		this.totalEnemigos = 10;
 		this.enemigosEliminados = 0;
@@ -81,6 +83,8 @@ public class Juego extends InterfaceJuego
 			r.dibujar();
 
 		}
+		
+		this.estadoHud.dibujar(this.tiempoJuego, this.enemigosEliminados);
 		
 
 		for(int ite=0;ite < plantas.length;ite ++ ) {
