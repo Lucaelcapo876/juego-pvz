@@ -56,20 +56,20 @@ public class Cuadricula {
 		return Math.sqrt( (x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) );
 	}
   
-  public Point cercano(double xM, double yM) {
-		int im =4;
-		int jm =7;
-		double distanciaM = distancia(xM,yM,corX[jm],corY[im]);
-		for(int j=1;j< 8;j++) {
-			for(int i=0; i < 5; i++) {
-				if(distancia(xM,yM,corX[j],corY[i]) < distanciaM) {
-					im = i;
-					jm = j;
-					distanciaM = distancia(xM,yM,corX[j],corY[i]);
+  public Point cercano(double xM, double yM) {							// Devuelve la posición (columna, fila) más cercana a las coordenadas dadas
+		int im =4;														// Índice de la fila más cercana
+		int jm =7;														// Índice de la columna más cercana
+		double distanciaM = distancia(xM,yM,corX[jm],corY[im]);			// Distancia mínima inicializada a la distancia de la última celda
+		for(int j=1;j< 8;j++) {											// Recorre las columnas
+			for(int i=0; i < 5; i++) {									// Recorrre las filas
+				if(distancia(xM,yM,corX[j],corY[i]) < distanciaM) {		// Si la distancia a la celda actual es menor que la distancia mínima
+					im = i;													// Actualiza el índice de la fila más cercana
+					jm = j;													// Actualiza el índice de la columna más cercana
+					distanciaM = distancia(xM,yM,corX[j],corY[i]);			// Actualiza la distancia mínima
 				}
 			}
 		}
-		return new Point(jm,im);
+		return new Point(jm,im);								// Retorna la posición (columna, fila) más cercana
 	}
 	
 	public Point cercanoL(double xM, double yM) {
@@ -101,7 +101,7 @@ public class Cuadricula {
 	      this.e.dibujarRectangulo(this.e.ancho() / 2, this.e.alto() / 2, this.e.ancho(), this.e.alto(), 0, Color.BLACK);
 	      
 	      this.e.cambiarFont("Niagara Engraved", 250, Color.GREEN);
-	      this.e.escribirTexto("�GANASTE!", 115, 290);
+	      this.e.escribirTexto("�GANASTE!", 115, 290);
 	      
 	      int segundos = tiempoJuego / 60;
 	      this.e.cambiarFont("Niagara Engraved", 80, Color.WHITE);
@@ -113,7 +113,7 @@ public class Cuadricula {
 	      this.e.dibujarRectangulo(this.e.ancho() / 2, this.e.alto() / 2, this.e.ancho(), this.e.alto(), 0, Color.BLACK);
 	      
 	      this.e.cambiarFont("Niagara Engraved", 250, Color.RED);
-	      this.e.escribirTexto("�PERDISTE!", 110, 290);
+	      this.e.escribirTexto("�PERDISTE!", 110, 290);
 	  }
 }
 

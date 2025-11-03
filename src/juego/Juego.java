@@ -53,6 +53,7 @@ public class Juego extends InterfaceJuego
 		this.entorno.iniciar();
 	}
 
+	// Método para calcular la distancia entre dos puntos
 	private double distancia(double x1, double y1, double x2, double y2) {
 	    return Math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
 	}
@@ -66,38 +67,44 @@ public class Juego extends InterfaceJuego
 	 */
 	public void tick()
 	{
-		if (this.estadoJuego == GANADO) {
-			cua.dibujarPantallaVictoria(this.tiempoJuego, this.enemigosEliminados);
+		if (this.estadoJuego == GANADO) {												// Juego terminado - victoria
+			cua.dibujarPantallaVictoria(this.tiempoJuego, this.enemigosEliminados);		// Mostrar pantalla de victoria
 			return;
 		}
 		
-		if (this.estadoJuego == PERDIDO) {
-			cua.dibujarPantallaDerrota();
+		if (this.estadoJuego == PERDIDO) {												// Juego terminado - derrota
+			cua.dibujarPantallaDerrota();												// Mostrar pantalla de derrota
 			return;
 		}
 		
-		this.tiempoJuego++;
+		this.tiempoJuego++;						// Incrementa el tiempo de juego en cada tick
 		
-		cua.dibujar();
-		for(Regalo r:this.regalos) {
-			r.dibujar();
-
+		
+		// Dibuja la cuadricula
+		cua.dibujar();							// Dibuja la cuadricula
+		// Dibuja los regalos
+		for(Regalo r:this.regalos) {			// Dibuja los regalos
+			r.dibujar();						// Dibuja los regalos
 		}
 		
-		this.estadoHud.dibujar(this.tiempoJuego, this.enemigosEliminados);
+		this.estadoHud.dibujar(this.tiempoJuego, this.enemigosEliminados);	// Dibuja la barra superior
 		
 
+		// Dibuja las plantas y maneja sus disparos
 		for(int ite=0;ite < plantas.length;ite ++ ) {
 			if(plantas[ite] != null) {
 				plantas[ite].dibujar();
 				
 				// Llama al método tickDisparo() de la planta
-				Proyectil nuevoProyectil = plantas[ite].tickDisparo();
+				Proyectil nuevoProyectil = null;	// Inicializa el nuevo proyectil
+				if (plantas[ite].plantada && hayZombieEnFila(plantas[ite])) {	//si la planta está plantada y hay un zombie en su fila
+					nuevoProyectil = plantas[ite].tickDisparo();	// Llama al método tickDisparo() de la planta
+				}
 				
-				if (nuevoProyectil != null) {
-			        for (int p = 0; p < proyectiles.length; p++) {
-			            if (proyectiles[p] == null) {
-			                proyectiles[p] = nuevoProyectil;
+				if (nuevoProyectil != null) {								// Si la planta disparó, agrega el proyectil al arreglo
+			        for (int p = 0; p < proyectiles.length; p++) {			// Encuentra un espacio vacío en el arreglo de proyectiles
+			            if (proyectiles[p] == null) {						// Si encuentra un espacio vacío
+			                proyectiles[p] = nuevoProyectil;				// Agrega el nuevo proyectil
 			                break;
 			            }
 			        }
@@ -105,6 +112,222 @@ public class Juego extends InterfaceJuego
 			}
 		}
 		
+		// Mueve y dibuja los proyectiles
+		for (int p = 0; p < proyectiles.length; p++) {				// Mueve y dibuja los proyectiles
+		    if (proyectiles[p] != null) {							// Si el proyectil existe
+		        proyectiles[p].mover();								// Mueve el proyectil
+		        proyectiles[p].dibujar(entorno);					// Dibuja el proyectil
+
+		        if (proyectiles[p].getX() > entorno.ancho()) {		// Si el proyectil sale de la pantalla, lo elimina
+		            proyectiles[p] = null;							// Elimina el proyectil
+		        }
+		    }
+		}
+
+		// Revisa colisiones entre zombies y plantas
+		for (int z = 0; z < zombies.length; z++) {					// Revisa cada zombie
+		    if (zombies[z] != null) {								// Si el zombie existe
+		        for (int pl = 0; pl < plantas.length; pl++) {			// Revisa cada planta	
+		            if (plantas[pl] != null && plantas[pl].plantada) {		// Si la planta existe y está plantada
+		                if (distancia(zombies[z].x, zombies[z].y, plantas[pl].x, plantas[pl].y) < 25) {		// Si el zombie está en contacto con la planta
+		                    int indiceX = cua.cercano(plantas[pl].x, plantas[pl].y).x;						// Obtiene el índice X de la planta
+		                    int indiceY = cua.cercano(plantas[pl].x, plantas[pl].y).y;						// Obtiene el índice Y de la planta
+		                    cua.ocupado[indiceX][indiceY] = false; 											// Marca la celda como desocupada
+		                    plantas[pl] = null;																// Elimina la planta
+		                }
+		            }
+		        }
+		    }
+		}
+		
+
+		// Reviso si se presionó el botón izquierdo del mouse
+		if(entorno.sePresionoBoton(entorno.BOTON_IZQUIERDO)) {				// Si se presionó el botón izquierdo del mouse
+			for(int ite=0; ite < plantas.length; ite ++) {						// Recorre las plantas
+				if(plantas[ite] != null) {										// Si la planta existe y
+					if(plantas[ite].encima(entorno.mouseX(),entorno.mouseY())){		// Si el mouse está encima de la planta
+						plantas[ite].seleccionada=true;									// Selecciona la planta
+					}
+					else {															// Si no está encima
+						plantas[ite].seleccionada=false;								// Deselecciona la planta
+					}
+				}
+			}
+		}
+
+		// Reviso si se está presionando el botón izquierdo del mouse
+		if(entorno.estaPresionado(entorno.BOTON_IZQUIERDO)) {				// Si se está presionando el botón izquierdo del mouse
+			for(int ite=0; ite < plantas.length;ite++) {						// Recorre las plantas
+				if(plantas[ite] != null && plantas[ite].seleccionada) {				// Si la planta existe y está seleccionada
+					int indiceX = cua.cercano(entorno.mouseX(), entorno.mouseY()).x;	// Obtiene el índice más cercano en X
+					int indiceY = cua.cercano(entorno.mouseX(), entorno.mouseY()).y;	// Obtiene el índice más cercano en Y
+					plantas[ite].arrastrar(entorno.mouseX(), entorno.mouseY());			// Marca la celda anterior como desocupada si la planta ya estaba plantada
+					if(plantas[ite].plantada) 										// Si la planta ya estaba plantada
+						cua.ocupado[indiceX][indiceY] = false;						// Marca la celda anterior como desocupada
+				}
+			}
+		}
+
+		// Reviso si se levantó el botón izquierdo del mouse
+		if(entorno.seLevantoBoton(entorno.BOTON_IZQUIERDO)) {				// Si se levantó el botón izquierdo del mouse
+			for(int ite=0; ite < this.plantas.length;ite++) {					// Recorre las plantas
+				if (plantas[ite] != null) {											// Si la planta existe y
+					if(plantas[ite].seleccionada) {										// Si la planta está seleccionada y
+						if(entorno.mouseY() < 70 && !plantas[ite].plantada ) {				// Si el mouse está en la barra superior y la planta no está plantada
+							plantas[ite].arrastrar(50, 50);							// Vuelve la planta a su posición inicial
+						}
+						else {														// Si no está en la barra superior
+							int indiceX = cua.cercanoL(entorno.mouseX(), entorno.mouseY()).x;		// Obtiene el índice más cercano en X
+							int indiceY = cua.cercanoL(entorno.mouseX(), entorno.mouseY()).y;		// Obtiene el índice más cercano en Y
+							if(cua.ocupado[indiceX][indiceY]) {						// Si la celda está ocupada
+								return;												// No hace nada
+							}
+							plantas[ite].arrastrar(cua.corX[indiceX],cua.corY[indiceY]);		// Mueve la planta a la celda más cercana
+							cua.ocupado[indiceX][indiceY] = true;								// Marca la celda como ocupada
+							plantas[ite].plantada = true;										// Marca la planta como plantada
+						}
+					}
+				}
+			}
+		}
+		
+		// Reviso colisiones entre proyectiles y zombies
+		for (int p = 0; p < proyectiles.length; p++) {			// Reviso cada proyectil
+		    if (proyectiles[p] != null) {						// Si el proyectil existe
+		        for (int z = 0; z < zombies.length; z++) {			// Reviso cada zombie
+		            if (zombies[z] != null) {						// Si el zombie existe y
+		                // Radio de colision
+		                if (distancia(proyectiles[p].getX(), proyectiles[p].getY(), zombies[z].x, zombies[z].y) < 20) {	// Si el proyectil colisiona con el zombie
+		                    proyectiles[p] = null;																			// Elimina el proyectil
+		                    zombies[z].vida--; 																				// El zombie recibe daño
+
+		                    if (zombies[z].vida <= 0) {											// Si la vida del zombie es menor o igual a 0
+		                        zombies[z] = null; 													// El zombie muere
+		                        this.enemigosEliminados++;											// Incrementa el contador de enemigos eliminados
+		                    }
+		                    break;	// Sale del ciclo de zombies
+		                }
+		            }
+		        }
+		    }
+		}
+
+		// Movimiento de plantas con las flechas del teclado
+		for(int ite=0; ite < plantas.length;ite++) {			// Recorre las plantas
+			if(plantas[ite] != null) {							// Si la planta existe y
+				if(entorno.sePresiono(entorno.TECLA_ARRIBA)){		// Si se presionó la flecha arriba
+					if(this.plantas[ite].seleccionada && this.plantas[ite].plantada) {	// Si la planta está seleccionada y plantada
+						int indiceX = cua.cercano(plantas[ite].x, plantas[ite].y).x;	// Obtiene el índice X de la planta
+						int indiceY = cua.cercano(plantas[ite].x, plantas[ite].y).y;	// Obtiene el índice Y de la planta
+						if(indiceY >= 1 && !this.cua.ocupado[indiceX][indiceY-1]) {		// Si no está en la fila superior y la celda de arriba no está ocupada
+							this.cua.ocupado[indiceX][indiceY] = false;						// Marca la celda actual como desocupada
+							this.cua.ocupado[indiceX][indiceY-1] = true;					// Marca la celda de arriba como ocupada
+							this.plantas[ite].y -= 100 ;									// Mueve la planta hacia arriba
+						}
+					}
+				}
+
+				if(entorno.sePresiono(entorno.TECLA_ABAJO)){		// Si se presionó la flecha abajo
+					if(this.plantas[ite].seleccionada && this.plantas[ite].plantada ) {		// Si la planta está seleccionada y plantada
+						int indiceX = cua.cercano(plantas[ite].x, plantas[ite].y).x;			// Obtiene el índice X de la planta
+						int indiceY = cua.cercano(plantas[ite].x, plantas[ite].y).y;			// Obtiene el índice Y de la planta
+						if(indiceY <= 3 && !this.cua.ocupado[indiceX][indiceY+1]) {				// Si no está en la fila inferior y la celda de abajo no está ocupada
+							this.cua.ocupado[indiceX][indiceY] = false;								// Marca la celda actual como desocupada
+							this.cua.ocupado[indiceX][indiceY+1] = true;							// Marca la celda de abajo como ocupada
+							this.plantas[ite].y += 100 ;											// Mueve la planta hacia abajo
+						}
+					}	
+				}
+
+				if(entorno.sePresiono(entorno.TECLA_DERECHA)) {		// Si se presionó la flecha derecha
+					if(this.plantas[ite].seleccionada && this.plantas[ite].plantada) {		// Si la planta está seleccionada y plantada
+						int indiceX = cua.cercano(plantas[ite].x, plantas[ite].y).x;			// Obtiene el índice X de la planta
+						int indiceY = cua.cercano(plantas[ite].x, plantas[ite].y).y;			// Obtiene el índice Y de la planta
+						if(indiceX <= 6 && !this.cua.ocupado[indiceX+1][indiceY]) {				// Si no está en la columna derecha y la celda de la derecha no está ocupada
+							this.cua.ocupado[indiceX][indiceY] = false;								// Marca la celda actual como desocupada
+							this.cua.ocupado[indiceX+1][indiceY] = true;							// Marca la celda de la derecha como ocupada
+							this.plantas[ite].x += 100 ;											// Mueve la planta hacia la derecha
+						}
+
+					}
+				}
+
+				if(entorno.sePresiono(entorno.TECLA_IZQUIERDA)) {	// Si se presionó la flecha izquierda
+					if(this.plantas[ite].seleccionada && this.plantas[ite].plantada) {		// Si la planta está seleccionada y plantada
+						int indiceX = cua.cercano(plantas[ite].x, plantas[ite].y).x;			// Obtiene el índice X de la planta
+						int indiceY = cua.cercano(plantas[ite].x, plantas[ite].y).y;			// Obtiene el índice Y de la planta
+						if(indiceX > 1 && !this.cua.ocupado[indiceX-1][indiceY]) {				// Si no está en la columna izquierda y la celda de la izquierda no está ocupada
+							this.cua.ocupado[indiceX][indiceY] = false;								// Marca la celda actual como desocupada
+							this.cua.ocupado[indiceX-1][indiceY] = true;							// Marca la celda de la izquierda como ocupada
+							this.plantas[ite].x -= 100 ;											// Mueve la planta hacia la izquierda
+						}
+					}	
+				}
+			}
+		}
+		
+		// Mueve y dibuja los zombies
+		for (int i = 0; i < this.zombies.length; i++) {			// Recorre los zombies
+			if (this.zombies[i] != null) {						// Si el zombie existe
+				this.zombies[i].mover();							// Mueve el zombie
+				this.zombies[i].dibujar();							// Dibuja el zombie
+				
+				if (this.zombies[i].x < 0) {						// Si el zombie sale de la pantalla
+					this.zombies[i] = null;								// Elimina el zombie
+				}
+			}
+		}
+		
+		// Crear nuevos zombies
+		if (Math.random() < 0.009) {	// Crea un nuevo zombie con cierta probabilidad
+			crearZombie();
+		}
+
+		// Crear nuevas plantas si no hay plantas no plantadas
+		if(!plantasNoPlantadas(this.plantas)) {	// Si no hay plantas no plantadas
+			crearPlanta(this.plantas);				// Crea una nueva planta
+		}
+		
+		chequearDerrota();				// Verifica si el jugador perdió
+		chequearVictoria();				// Verifica si el jugador ganó
+	}
+
+
+	// Verifica si hay plantas no plantadas
+	public boolean plantasNoPlantadas(Planta[] pl) {	// Verifica si hay plantas no plantadas
+		for(Planta p:pl) {								// Recorre las plantas
+			if(p != null && !p.plantada) {				// Si la planta no está plantada
+				return true;								// Retorna true
+			}
+		}
+		return false;									// Retorna false si todas las plantas están plantadas
+	}
+
+	// Crea una nueva planta en el arreglo de plantas
+	private void crearPlanta(Planta[] pl) {				// Crea una nueva planta en el arreglo de plantas
+		for(int x=0; x < pl.length;x++) {				// Recorre el arreglo de plantas
+			if(pl[x] == null) {								// Si hay un espacio vacío
+				pl[x] = new Planta(50,50,entorno);		// Crea una nueva planta en la posición inicial
+				return;
+			}
+		}
+	}
+	
+	// Crea un nuevo zombie en el arreglo de zombies
+	private void crearZombie() {				// Crea un nuevo zombie en el arreglo de zombies
+		for (int i = 0; i < this.zombies.length; i++) {				// Recorre el arreglo de zombies
+			if (this.zombies[i] == null) {							// Si hay un espacio vacío
+				double x = entorno.ancho() + 50;							// Posición inicial del zombie (fuera de la pantalla)
+				int filaAleatoria = (int)(Math.random() * 5);				// Selecciona una fila aleatoria
+				double y = this.cua.corY[filaAleatoria];					// Posición Y basada en la fila seleccionada
+				int vida = 2;												// Vida del zombie
+				this.zombies[i] = new Zombie(x, y, vida, this.entorno);		// Crea el nuevo zombie
+				this.enemigosRestantesPorCrear--;							// Disminuye la cantidad de enemigos restantes por crear
+				return;
+			}
+		}
+	
+	
 		for (int z = 0; z < zombies.length; z++) {
 		    if (zombies[z] != null) {
 		        for (int pl = 0; pl < plantas.length; pl++) {
@@ -113,247 +336,49 @@ public class Juego extends InterfaceJuego
 		                    int indiceX = cua.cercano(plantas[pl].x, plantas[pl].y).x;
 		                    int indiceY = cua.cercano(plantas[pl].x, plantas[pl].y).y;
 		                    cua.ocupado[indiceX][indiceY] = false; 
-		                    
 		                    plantas[pl] = null;
 		                }
 		            }
 		        }
 		    }
 		}
-		
-		for (int p = 0; p < proyectiles.length; p++) {
-		    if (proyectiles[p] != null) {
-		        proyectiles[p].mover();
-		        proyectiles[p].dibujar(entorno);
-		        
-		        if (proyectiles[p].getX() > entorno.ancho()) {
-		            proyectiles[p] = null;
-		        }
-		    }
-		}
-
-		if(entorno.sePresionoBoton(entorno.BOTON_IZQUIERDO)) {
-			for(int ite=0; ite < plantas.length; ite ++) {
-				if(plantas[ite] != null) {
-					if(plantas[ite].encima(entorno.mouseX(),entorno.mouseY())){
-						plantas[ite].seleccionada=true;
-					}
-					else {
-						plantas[ite].seleccionada=false;
-					}
-				}
-			}
-		}
-
-
-		if(entorno.estaPresionado(entorno.BOTON_IZQUIERDO)) {
-			for(int ite=0; ite < plantas.length;ite++) {
-
-				if(plantas[ite] != null && plantas[ite].seleccionada) {
-					int indiceX = cua.cercano(entorno.mouseX(), entorno.mouseY()).x;
-					int indiceY = cua.cercano(entorno.mouseX(), entorno.mouseY()).y;
-					plantas[ite].arrastrar(entorno.mouseX(), entorno.mouseY());
-					cua.ocupado[indiceX][indiceY] = false;
-				}
-			}
-		}
-
-
-		if(entorno.seLevantoBoton(entorno.BOTON_IZQUIERDO)) {
-			for(int ite=0; ite < this.plantas.length;ite++) {
-				if (plantas[ite] != null) {
-					if(plantas[ite].seleccionada) {
-						if(entorno.mouseY() < 70 && !plantas[ite].plantada ) {
-							plantas[ite].arrastrar(50, 50);
-
-						}else {
-							int indiceX = cua.cercanoL(entorno.mouseX(), entorno.mouseY()).x;
-							int indiceY = cua.cercanoL(entorno.mouseX(), entorno.mouseY()).y;
-							if(cua.ocupado[indiceX][indiceY]) {
-								return;
-							}
-							plantas[ite].arrastrar(cua.corX[indiceX],cua.corY[indiceY]);
-							cua.ocupado[indiceX][indiceY] = true;
-							plantas[ite].plantada = true;
-						}
-					}
-
-				}
-			}
-		}
-		
-		for (int p = 0; p < proyectiles.length; p++) {
-		    if (proyectiles[p] != null) {
-		        for (int z = 0; z < zombies.length; z++) {
-		            if (zombies[z] != null) {
-		                // Radio de colision
-		                if (distancia(proyectiles[p].getX(), proyectiles[p].getY(), zombies[z].x, zombies[z].y) < 20) {
-		                    proyectiles[p] = null;
-		                    zombies[z].vida--; // El zombie recibe daño
-
-		                    if (zombies[z].vida <= 0) {
-		                        zombies[z] = null; // El zombie muere
-		                        this.enemigosEliminados++;
-		                    }
-		                    break;
-		                }
-		            }
-		        }
-		    }
-		}
-
-
-		for(int ite=0; ite < plantas.length;ite++) {
-			if(plantas[ite] != null) {
-				if(entorno.sePresiono(entorno.TECLA_ARRIBA)){
-
-					if(this.plantas[ite].seleccionada && this.plantas[ite].plantada) {
-						int indiceX = cua.cercano(plantas[ite].x, plantas[ite].y).x;
-						int indiceY = cua.cercano(plantas[ite].x, plantas[ite].y).y;
-						if(indiceY >= 1 && !this.cua.ocupado[indiceX][indiceY-1]) {
-
-							this.cua.ocupado[indiceX][indiceY] = false;
-							this.cua.ocupado[indiceX][indiceY-1] = true;
-							this.plantas[ite].y -= 100 ;
-						}
-					}
-				}
-
-				if(entorno.sePresiono(entorno.TECLA_ABAJO)){
-					if(this.plantas[ite].seleccionada && this.plantas[ite].plantada ) {
-						int indiceX = cua.cercano(plantas[ite].x, plantas[ite].y).x;
-						int indiceY = cua.cercano(plantas[ite].x, plantas[ite].y).y;
-						if(indiceY <= 3 && !this.cua.ocupado[indiceX][indiceY+1]) {
-
-							this.cua.ocupado[indiceX][indiceY] = false;
-							this.cua.ocupado[indiceX][indiceY+1] = true;
-							this.plantas[ite].y += 100 ;
-						}
-					}	
-				}
-
-				if(entorno.sePresiono(entorno.TECLA_DERECHA)) {
-					if(this.plantas[ite].seleccionada && this.plantas[ite].plantada) {
-						int indiceX = cua.cercano(plantas[ite].x, plantas[ite].y).x;
-						int indiceY = cua.cercano(plantas[ite].x, plantas[ite].y).y;
-						if(indiceX <= 6 && !this.cua.ocupado[indiceX+1][indiceY]) {
-
-							this.cua.ocupado[indiceX][indiceY] = false;
-							this.cua.ocupado[indiceX+1][indiceY] = true;
-							this.plantas[ite].x += 100 ;
-						}
-
-					}
-				}
-
-				if(entorno.sePresiono(entorno.TECLA_IZQUIERDA)) {
-					if(this.plantas[ite].seleccionada && this.plantas[ite].plantada) {
-						int indiceX = cua.cercano(plantas[ite].x, plantas[ite].y).x;
-						int indiceY = cua.cercano(plantas[ite].x, plantas[ite].y).y;
-						if(indiceX > 1 && !this.cua.ocupado[indiceX-1][indiceY]) {
-
-							this.cua.ocupado[indiceX][indiceY] = false;
-							this.cua.ocupado[indiceX-1][indiceY] = true;
-							this.plantas[ite].x -= 100 ;
-						}
-					}	
-				}
-			}
-		}
-		
-		for (int i = 0; i < this.zombies.length; i++) {
-			if (this.zombies[i] != null) {
-				this.zombies[i].mover();
-				this.zombies[i].dibujar();
-				
-				if (this.zombies[i].x < 0) {
-					this.zombies[i] = null;
-				}
-			}
-		}
-		
-		if (Math.random() < 0.009) {
-			crearZombie();
-		}
-
-		if(!plantasNoPlantadas(this.plantas)) {
-			crearPlanta(this.plantas);
-		}
-		
-		chequearDerrota();
-		chequearVictoria();
 	}
-
-	public boolean plantasNoPlantadas(Planta[] pl) {
-		for(Planta p:pl) {
-			if(p != null && !p.plantada) {
-				return true;
+	
+	// Verifica si hay un zombie en la misma fila que la planta
+	private boolean hayZombieEnFila(Planta p) {
+		int filaPlanta = cua.cercano(p.x, p.y).y;				//Fila de la planta
+		for(Zombie z:this.zombies) {							//Reviso todos los zombies
+			if(z != null) {										//Si el zombie está en la misma fila que la planta
+				int filaZombie = cua.cercano(z.x, z.y).y;			//Fila del zombie
+				if(filaZombie == filaPlanta && z.x > p.x) {			//Si el zombie está en la misma fila y adelante de la planta
+					return true;										//Hay un zombie en la fila
+				}
 			}
 		}
 		return false;
 	}
 
-	private void crearPlanta(Planta[] pl) {
-
-		for(int x=0; x < pl.length;x++) {
-			if(pl[x] == null) {
-				pl[x] = new Planta(50,50,entorno);
-				return;
-			}
-		}
-	}
-	
-	private void crearZombie() {
-		for (int i = 0; i < this.zombies.length; i++) {
-			if (this.zombies[i] == null) {
-				double x = entorno.ancho() + 50;
-				int filaAleatoria = (int)(Math.random() * 5);
-				double y = this.cua.corY[filaAleatoria];
-				int vida = 2;
-				this.zombies[i] = new Zombie(x, y, vida, this.entorno);
-				this.enemigosRestantesPorCrear--;
-				return;
-			}
-		}
-	
-	
-		for (int z = 0; z < zombies.length; z++) {
-		    if (zombies[z] != null) {
-		        for (int pl = 0; pl < plantas.length; pl++) {
-		            if (plantas[pl] != null && plantas[pl].plantada) {
-		                if (distancia(zombies[z].x, zombies[z].y, plantas[pl].x, plantas[pl].y) < 25) {
-		                    int indiceX = cua.cercano(plantas[pl].x, plantas[pl].y).x;
-		                    int indiceY = cua.cercano(plantas[pl].x, plantas[pl].y).y;
-		                    cua.ocupado[indiceX][indiceY] = false; 
-		                    plantas[pl] = null;
-		                }
-		            }
-		        }
-		    }
-		}
-	}
-	
-	
-	
 	@SuppressWarnings("unused")
-	public static void main(String[] args)
-	{
-		Juego juego = new Juego();
+
+
+	public static void main(String[] args) {
+		Juego juego = new Juego();					// Crea el juego
 	}
 	
-	private void chequearDerrota() {
-		for (int z = 0; z < zombies.length; z++) {
-		    if (zombies[z] != null) {
-		        if (zombies[z].x < 60) {
-		            this.estadoJuego = PERDIDO;
-		            return; // El juego termino
+	private void chequearDerrota() {				// Verifica si el jugador perdió
+		for (int z = 0; z < zombies.length; z++) {		// Recorre los zombies
+		    if (zombies[z] != null) {					// Si el zombie existe
+		        if (zombies[z].x < 60) {					// Si el zombie llega a la casa
+		            this.estadoJuego = PERDIDO;				// El jugador perdió
+		            return; 								// El juego terminó
 		        }
 		    }
 		}
 	}
-	private void chequearVictoria() {
-		if (this.enemigosEliminados >= this.totalEnemigos) {
-			this.estadoJuego = GANADO;
+	
+	private void chequearVictoria() {				// Verifica si el jugador ganó
+		if (this.enemigosEliminados >= this.totalEnemigos) {	// Si se eliminaron todos los enemigos
+			this.estadoJuego = GANADO;							// El jugador ganó
 		}
 	}
 }

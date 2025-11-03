@@ -7,14 +7,14 @@ import entorno.Entorno;
 public class BarraSup {
 	private Entorno e;
 
-    public BarraSup(Entorno e) {
+    public BarraSup(Entorno e) {    // Constructor de la barra superior
         this.e = e;
     }
 
     /**
      * Dibuja la barra de estado del juego con el tiempo y el contador de zombies.
      * tiempoJuego El contador de ticks total del juego.
-     * enemigosEliminados El número de zombies derrotados.
+     * enemigosEliminados El nï¿½mero de zombies derrotados.
      */
     public void dibujar(int tiempoJuego, int enemigosEliminados) {
 
@@ -24,10 +24,10 @@ public class BarraSup {
         this.e.cambiarFont("Niagara Engraved", 40, Color.WHITE);
 
         // Posiciones en la parte superior derecha
-        // Zombies eliminados (posición X=550)
+        // Zombies eliminados (posiciï¿½n X=550)
         this.e.escribirTexto("Zombies eliminados: " + enemigosEliminados, 550, 40);
         
-        // Tiempo transcurrido (posición X=550, más a la derecha)
+        // Tiempo transcurrido (posiciï¿½n X=550, mï¿½s a la derecha)
         this.e.escribirTexto("Tiempo: " + segundos + "s", 550, 70);
     }
 }
