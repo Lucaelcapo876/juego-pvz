@@ -1,6 +1,7 @@
 package juego;
 import java.awt.Image;
 import entorno.Entorno;
+import entorno.Herramientas;
 
 public class Proyectil {
     double x, y, velocidad;
@@ -10,10 +11,11 @@ public class Proyectil {
         this.x = x;
         this.y = y;
         this.velocidad = 10;
+        this.imagen = Herramientas.cargarImagen("bola.png");
     }
 
     public void dibujar(Entorno e) {
-        e.dibujarCirculo(x, y, 10, java.awt.Color.ORANGE);
+    	e.dibujarImagen(imagen, x, y, 0, 0.1);
     }
 
     public void mover() {

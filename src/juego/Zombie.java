@@ -13,7 +13,7 @@ public class Zombie {
 	public Zombie(double x, double y, int vida, Entorno e) {
 		this.x = x;
 		this.y = y;
-		this.velocidad = 2;
+		this.velocidad = (Math.random() * 1.5) + 1.0;
 		this.e = e;
 		this.vida = vida;
 		this.imagen = Herramientas.cargarImagen("zombie.png");
