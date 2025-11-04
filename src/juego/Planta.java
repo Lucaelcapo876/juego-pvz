@@ -17,7 +17,7 @@ public class Planta {
 		this.x = x;
 		this.y = y;
 		this.e = e;
-		this.escala = 0.07;
+		this.escala = 0.08;
 		this.imagen = Herramientas.cargarImagen("planta.png");
 		this.imagenSeleccionada = Herramientas.cargarImagen("plantaSeleccionada.png");
 		this.seleccionada = false;
@@ -28,7 +28,7 @@ public class Planta {
 	
 	public void dibujar() {
 		if(seleccionada) {
-			e.dibujarImagen(imagenSeleccionada, x, y, 0, 0.07);
+			e.dibujarImagen(imagenSeleccionada, x, y, 0, 0.092);
 		}
 		e.dibujarImagen(imagen, x, y, 0, escala);
 	}
@@ -38,7 +38,7 @@ public class Planta {
 	}
 	
 	public boolean encima(double xM, double yM) {
-		return distancia(xM,yM,this.x,this.y) < 20;
+		return distancia(xM,yM,this.x,this.y) < 40;
 	}
 	
 	public void arrastrar(double xM, double yM) {

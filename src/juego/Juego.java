@@ -55,7 +55,7 @@ public class Juego extends InterfaceJuego
 		// Inicializa los arrays de juego
 		plantas=new Planta[15];
 		plantas[0]=new Planta(50,50,entorno); // Crea la primera planta (en la barra)
-		zombies = new Zombie[15];
+		zombies = new Zombie[50];
 		proyectiles = new Proyectil[50];
 		nueces = new Nuez[15];
 		nueces[0] = new Nuez(150, 50, entorno); // Crea la primera nuez (en la barra)
@@ -65,7 +65,7 @@ public class Juego extends InterfaceJuego
 		
 		// Valores iniciales del juego
 		this.estadoJuego = jugando;
-		this.totalEnemigos = 10;
+		this.totalEnemigos = 50;
 		this.enemigosEliminados = 0;
 		this.enemigosRestantesPorCrear = this.totalEnemigos;
 		this.tiempoJuego = 0;
@@ -117,8 +117,31 @@ public class Juego extends InterfaceJuego
 			r.dibujar();						// Dibuja los regalos
 		}
 		
-		this.estadoHud.dibujar(this.tiempoJuego, this.enemigosEliminados, this.totalEnemigos - this.enemigosEliminados);
-		
+
+		// tiempo restante de cooldown en ticks (nunca negativo)
+		int restaPlanta = Math.max(0, this.ticksProximaPlanta - this.tiempoJuego);		// tiempo restante para la proxima planta
+		int restaNuez   = Math.max(0, this.ticksProximaNuez   - this.tiempoJuego);		// tiempo restante para la proxima nuez
+
+		// progreso 0..1 (1 listo, 0 bloqueado)
+		double progPlanta = 1.0 - (restaPlanta / (double) this.cooldownPlanta);				// progreso de la planta
+		double progNuez   = 1.0 - (restaNuez   / (double) this.cooldownNuez);				// progreso de la nuez
+
+		boolean disponiblePlanta;
+		if (plantasNoPlantadas(this.plantas)) {			// Si hay plantas no plantadas
+			disponiblePlanta = true;					// La planta está disponible
+		} else {										// Si no hay plantas no plantadas
+			disponiblePlanta = false;					// La planta no está disponible
+		}
+		boolean disponibleNuez;
+		if (nuecesNoPlantadas(this.nueces)) {			// Si hay nueces no plantadas
+			disponibleNuez = true;						// La nuez está disponible
+		} else {										// Si no hay nueces no plantadas
+			disponibleNuez = false;						// La nuez no está disponible
+		}
+
+		// Dibuja la barra de estado
+		this.estadoHud.dibujar(this.tiempoJuego, this.enemigosEliminados, this.totalEnemigos - this.enemigosEliminados, progPlanta, progNuez, disponiblePlanta, disponibleNuez);
+
 		// Dibuja las plantas y maneja sus disparos
 		for(int ite=0;ite < plantas.length;ite ++ ) {
 			if(plantas[ite] != null) { // Si la planta existe
@@ -232,8 +255,9 @@ public class Juego extends InterfaceJuego
 					int indiceX = cua.cercano(entorno.mouseX(), entorno.mouseY()).x;	// Obtiene el índice más cercano en X
 					int indiceY = cua.cercano(entorno.mouseX(), entorno.mouseY()).y;	// Obtiene el índice más cercano en Y
 					plantas[ite].arrastrar(entorno.mouseX(), entorno.mouseY());			// Marca la celda anterior como desocupada si la planta ya estaba plantada
-					if(plantas[ite].plantada) 										// Si la planta ya estaba plantada
+					if(plantas[ite].plantada) {									// Si la planta ya estaba plantada
 						cua.ocupado[indiceX][indiceY] = false;						// Marca la celda anterior como desocupada
+					}
 				}
 			}
 			for(int ite=0; ite < nueces.length;ite++) {						// Recorre las nueces
@@ -241,8 +265,9 @@ public class Juego extends InterfaceJuego
 					int indiceX = cua.cercano(entorno.mouseX(), entorno.mouseY()).x;	// Obtiene el índice más cercano en X
 					int indiceY = cua.cercano(entorno.mouseX(), entorno.mouseY()).y;	// Obtiene el índice más cercano en Y
 					nueces[ite].arrastrar(entorno.mouseX(), entorno.mouseY());			// Marca la celda anterior como desocupada si la nuez ya estaba plantada
-					if(nueces[ite].plantada) 										// Si la nuez ya estaba plantada
+					if(nueces[ite].plantada) {								// Si la nuez ya estaba plantada
 						cua.ocupado[indiceX][indiceY] = false;						// Marca la celda anterior como desocupada
+					}
 				}
 			}
 		}
@@ -261,10 +286,15 @@ public class Juego extends InterfaceJuego
 							if(cua.ocupado[indiceX][indiceY]) {						// Si la celda está ocupada
 								return;												// No hace nada
 							}
+
+							if (!plantas[ite].plantada) {								// Si la planta no estaba plantada
+								this.ticksProximaPlanta = this.tiempoJuego + this.cooldownPlanta;	// Actualiza el cooldown de la planta solo la primera vez que se planta
+							}
+							
 							plantas[ite].arrastrar(cua.corX[indiceX],cua.corY[indiceY]);		// Mueve la planta a la celda más cercana
 							cua.ocupado[indiceX][indiceY] = true;								// Marca la celda como ocupada
 							plantas[ite].plantada = true;											// Marca la planta como plantada
-							this.ticksProximaPlanta = this.tiempoJuego + this.cooldownPlanta;
+							//this.ticksProximaPlanta = this.tiempoJuego + this.cooldownPlanta;		// actualizaba el cooldown de la planta cada vez que se plantaba
 						}
 					}
 				}
@@ -282,10 +312,15 @@ public class Juego extends InterfaceJuego
 							if(cua.ocupado[indiceX][indiceY]) {						// Si la celda está ocupada
 								return;												// No hace nada
 							}
+
+							if (!nueces[ite].plantada) {								// Si la nuez no estaba plantada
+								this.ticksProximaNuez = this.tiempoJuego + this.cooldownNuez;	// Actualiza el cooldown de la nuez solo la primera vez que se planta
+							}
+
 							nueces[ite].arrastrar(cua.corX[indiceX],cua.corY[indiceY]);		// Mueve la nuez a la celda más cercana
 							cua.ocupado[indiceX][indiceY] = true;								// Marca la celda como ocupada
 							nueces[ite].plantada = true;				// Marca la nuez como plantada
-							this.ticksProximaNuez = this.tiempoJuego + this.cooldownNuez;
+							//this.ticksProximaNuez = this.tiempoJuego + this.cooldownNuez;		// actualizaba el cooldown de la nuez cada vez que se plantaba
 						}
 					}
 				}

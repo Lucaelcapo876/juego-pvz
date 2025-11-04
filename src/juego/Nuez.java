@@ -19,7 +19,7 @@ public class Nuez {
 		this.x = x;
 		this.y = y;
 		this.e = e;
-		this.escala = 0.08; 
+		this.escala = 0.075; 
 		this.imagen = Herramientas.cargarImagen("nuez.png");
 		this.imagenSeleccionada = Herramientas.cargarImagen("nuezSeleccionada.png"); 
 		this.seleccionada = false;
@@ -60,11 +60,11 @@ public class Nuez {
 	}
 	
 	public double distancia(double x1, double y1, double x2, double y2) {
-		return Math.sqrt( (x1 - x2) * (x1 - x2) + (y1 - y2));
+		return Math.sqrt( (x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) );
 	}
 	
 	public boolean encima(double xM, double yM) {
-		return distancia(xM,yM,this.x,this.y) < 20;
+		return distancia(xM,yM,this.x,this.y) < 40;
 	}
 	
 	public void arrastrar(double xM, double yM) {
