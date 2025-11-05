@@ -25,26 +25,27 @@ public class Cuadricula {
 	  int[]aux2= {50, 150, 250, 350, 450, 550, 650, 750};
 	  corX=aux2;
 	  corY=aux1;
-	  this.ocupado = new boolean[8][5];
-	  for(int j=0;j< 8;j++) {
-			for(int i=0; i < 5; i++) {
-				this.ocupado[j][i]= false;
-				if(j == 0) {
-					this.ocupado[j][i] = true;
+	  this.ocupado = new boolean[8][5];					// crea ocupo de 8 columnas y 5 filas
+	  for(int j=0;j< 8;j++) {							// recorre las columnas
+			for(int i=0; i < 5; i++) {					// recorre las filas
+				this.ocupado[j][i]= false; 				// inicializa todas las posiciones como libres
+				if(j == 0) {							// si es la primera columna
+					this.ocupado[j][i] = true;			// la marca como ocupada (no se puede plantar ahi)
 					
 				}
 			}
 		}
   }
-	public void dibujar() {
-	  Image cualquiera;
-	  for(int ih=0; ih < 8; ih++) {
-		  for(int iv=0; iv < 5;iv++) {
-			  if((ih+iv)%2 == 0) {
-				  cualquiera=clara;
+	
+ 	public void dibujar() {		//dibuja la cuadricula en el entorno
+	  Image cualquiera;				//imagen auxiliar para alternar entre clara y oscura
+	  for(int ih=0; ih < 8; ih++) {		// recorre las columnas
+		  for(int iv=0; iv < 5;iv++) {	// recorre las filas
+			  if((ih+iv)%2 == 0) {			//si la suma de los indices es par, dibuja la imagen clara
+				  cualquiera=clara;			//cualquiera toma la imagen clara
 			  }
-			  else {
-				  cualquiera=oscura; 
+			  else {						//si la suma de los indices es impar, dibuja la imagen oscura	
+				  cualquiera=oscura; 		//cualquiera toma la imagen oscura
 			  }
 			  e.dibujarImagen(cualquiera, this.corX[ih], this.corY[iv],0,this.escala);
 		  }
@@ -55,45 +56,45 @@ public class Cuadricula {
 		return Math.sqrt( (x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) );
 	}
 
-  	public Point cercano(double xM, double yM) {							// Devuelve la posición (columna, fila) más cercana a las coordenadas dadas
-		int im =4;														// Índice de la fila más cercana
-		int jm =7;														// Índice de la columna más cercana
-		double distanciaM = distancia(xM,yM,corX[jm],corY[im]);			// Distancia mínima inicializada a la distancia de la última celda
+  	public Point cercano(double xM, double yM) {						// Devuelve la posición (columna, fila) más cercana a las coordenadas dadas
+		int ifil =4;														// Índice de la fila más cercana
+		int icol =7;														// Índice de la columna más cercana
+		double distanciaM = distancia(xM,yM,corX[icol],corY[ifil]);			// Distancia mínima inicializada en la distancia a la casilla (7,4)
+		for(int j=1;j< 8;j++) {											// Recorre las columnas
+			for(int i=0; i < 5; i++) {										// Recorrre las filas
+				if(distancia(xM,yM,corX[j],corY[i]) < distanciaM) {				// Si la distancia a la casilla actual es menor que la distancia mínima
+					ifil = i;															// Actualiza el índice de la fila más cercana
+					icol = j;															// Actualiza el índice de la columna más cercana
+					distanciaM = distancia(xM,yM,corX[j],corY[i]);					// Actualiza la distancia mínima
+				}
+			}
+		}
+		return new Point(icol,ifil);								// Retorna la posición (columna, fila) más cercana
+	}
+	
+	public Point cercanoLibre(double xM, double yM) {						// Devuelve la posición (columna, fila) más cercana a las coordenadas dadas que no esté ocupada
+		int ifil =0;														// Índice de la fila más cercana
+		int icol =0;														// Índice de la columna más cercana	
+		for(int j=1;j< 8;j++) {												// Recorre las columnas
+			for(int i=0; i < 5; i++) {										// Recorrre las filas
+				if(!ocupado[j][i]) {											// Si la casilla actual no está ocupada
+					ifil = i;														// Actualiza el índice de la fila más cercana
+					icol = j;														// Actualiza el índice de la columna más cercana
+					break;															// Sale del bucle interno
+				}
+			}
+		}
+		double distanciaM = distancia(xM,yM,corX[icol],corY[ifil]);		// Distancia mínima inicializada en la distancia a la primera casilla libre encontrada
 		for(int j=1;j< 8;j++) {											// Recorre las columnas
 			for(int i=0; i < 5; i++) {									// Recorrre las filas
-				if(distancia(xM,yM,corX[j],corY[i]) < distanciaM) {		// Si la distancia a la celda actual es menor que la distancia mínima
-					im = i;													// Actualiza el índice de la fila más cercana
-					jm = j;													// Actualiza el índice de la columna más cercana
+				if(distancia(xM,yM,corX[j],corY[i]) < distanciaM && !ocupado[j][i]) {	// Si la distancia a la casilla actual es menor que la distancia mínima y la casilla no está ocupada
+					ifil = i;												// Actualiza el índice de la fila más cercana
+					icol = j;												// Actualiza el índice de la columna más cercana
 					distanciaM = distancia(xM,yM,corX[j],corY[i]);			// Actualiza la distancia mínima
 				}
 			}
 		}
-		return new Point(jm,im);								// Retorna la posición (columna, fila) más cercana
-	}
-	
-	public Point cercanoL(double xM, double yM) {
-		int im =0;
-		int jm =0;
-		for(int j=1;j< 8;j++) {
-			for(int i=0; i < 5; i++) {
-				if(!ocupado[j][i]) {
-					im = i;
-					jm = j;
-					break;
-				}
-			}
-		}
-		double distanciaM = distancia(xM,yM,corX[jm],corY[im]);
-		for(int j=1;j< 8;j++) {
-			for(int i=0; i < 5; i++) {
-				if(distancia(xM,yM,corX[j],corY[i]) < distanciaM && !ocupado[j][i]) {
-					im = i;
-					jm = j;
-					distanciaM = distancia(xM,yM,corX[j],corY[i]);
-				}
-			}
-		}
-		return new Point(jm,im);
+		return new Point(icol,ifil);								// Retorna la posición (columna, fila) más cercana y libre
 	}
 
 	public void dibujarPantallaVictoria(int tiempoJuego, int enemigosEliminados) {

@@ -6,17 +6,22 @@ import entorno.Entorno;
 import entorno.Herramientas;
 
 public class BarraSup {
-	private Entorno e;
+    Entorno e;
 
     // Fondos e imágenes
 	Image imagen; 
     Image cartaNuez, cartaNuezBloqueada;
     Image cartaPlanta, cartaPlantaBloqueada;
-
+    Image cartaPapa, cartaPapaBloqueada;
+    Image cartaZombie;
     int xPlanta = 50;
     int yPlanta = 50;
     int xNuez = 150;
     int yNuez = 50;
+    int xPapa = 250;
+    int yPapa = 50;
+    int xZombie = 550;
+    int yZombie = 50;
 
 
     public BarraSup(Entorno e) {    // Constructor de la barra superior
@@ -26,14 +31,17 @@ public class BarraSup {
         this.cartaPlantaBloqueada = Herramientas.cargarImagen("cartaPlantaBloqueada.png");
         this.cartaNuez = Herramientas.cargarImagen("cartaNuezRoja.png");
         this.cartaNuezBloqueada = Herramientas.cargarImagen("cartaNuezBloqueada.png");
+        this.cartaPapa = Herramientas.cargarImagen("cartaPapaRoja.png");
+        this.cartaPapaBloqueada = Herramientas.cargarImagen("cartaPapaBloqueada.png");
+        this.cartaZombie = Herramientas.cargarImagen("cartaZombie2.png");
     }
-    
-    public void dibujar(int tiempoJuego, int enemigosEliminados, int enemigosRestantes, double progresoPlanta, double progresoNuez, boolean disponiblePlanta, boolean disponibleNuez) { 
+
+    public void dibujar(int tiempoJuego, int enemigosEliminados, int enemigosRestantes, double progresoPlanta, double progresoNuez, double progresoPapa, boolean disponiblePlanta, boolean disponibleNuez, boolean disponiblePapa) {
 
     /**
      * Dibuja la barra de estado del juego con el tiempo y el contador de zombies.
      * tiempoJuego El contador de ticks total del juego.
-     * enemigosEliminados El nï¿½mero de zombies derrotados.
+     * enemigosEliminados El número de zombies derrotados.
      */
 
         int segundos = tiempoJuego / 100; // Convertir ticks a segundos
@@ -73,26 +81,38 @@ public class BarraSup {
         	this.e.dibujarImagen(esCartaNuez, xNuez, yNuez, 0, 0.095);
         }
 
+        //cartas papa
+        Image esCartaPapa;
+        if (disponiblePapa) {
+            esCartaPapa = cartaPapa;
+        }
+        else{
+            esCartaPapa = cartaPapaBloqueada;
+        }
+        if (esCartaPapa != null) {
+        	this.e.dibujarImagen(esCartaPapa, xPapa, yPapa, 0, 0.095);
+        }
+
         //carta zombie
-        this.e.dibujarImagen(Herramientas.cargarImagen("cartaZombie2.png"), 550, 50, 0, 0.095);     // Carta de zombie
+        this.e.dibujarImagen(cartaZombie, xZombie, yZombie, 0, 0.095);     // Carta de zombie
         
         //barras de carga
-        dibujarBarra(xPlanta, yPlanta + 40, 80, 4, progresoPlanta); // Barra de carga para planta
-        dibujarBarra(xNuez, yNuez + 40, 80, 4, progresoNuez);       // Barra de carga para nuez
+        dibujarBarra(xPlanta, yPlanta + 40, 80, 6, progresoPlanta); // Barra de carga para planta
+        dibujarBarra(xNuez, yNuez + 40, 80, 6, progresoNuez);       // Barra de carga para nuez
+        dibujarBarra(xPapa, yPapa + 40, 80, 6, progresoPapa);       // Barra de carga para papa
 
     }
 
-
     private void dibujarBarra(int x, int y, int ancho, int alto, double progreso) {
         progreso = Math.max(0, Math.min(1, progreso)); // Asegurar que el progreso esté entre 0 y 1
-        e.dibujarRectangulo(x, y, ancho, alto, 0, Color.RED);
+        e.dibujarRectangulo(x, y, ancho, alto, 0, Color.RED);   //fondo rojo cuando no hay progreso
 
         // Dibujar la barra de progreso (verde)
-        int anchoProgreso = (int)(ancho * progreso);
+        int anchoProgreso = (int)(ancho * progreso);            // Calcular el ancho de la barra de progreso
 
-        //rectangulos en entorno centrados, asi que ajusto el centro del relleno
-        int xProgreso = x - (ancho - anchoProgreso) / 2;
-        e.dibujarRectangulo(xProgreso, y, anchoProgreso, alto, 0, Color.GREEN);
+        //rectangulos en entorno centrados
+        int xProgreso = x - (ancho - anchoProgreso) / 2;        // Calcular la posición X del rectángulo de progreso
+        e.dibujarRectangulo(xProgreso, y, anchoProgreso, alto, 0, Color.GREEN); // Dibujar el rectángulo de progreso
     }
 }
 

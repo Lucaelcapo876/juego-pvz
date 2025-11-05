@@ -28,7 +28,7 @@ public class Zombie {
 	// Mueve el zombie hacia la izquierda
 	public void mover() {
 		if (this.velocidad == 0) {			// Si el zombie está detenido
-			this.velocidad = (Math.random() * 1.5) + 0.01;	// Vuelve a asignar una velocidad aleatoria
+			this.velocidad = (Math.random() * 1.5) + 0.10;	// Vuelve a asignar una velocidad aleatoria
 		}
 		else{
 			this.x -= this.velocidad;

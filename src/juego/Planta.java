@@ -13,6 +13,7 @@ public class Planta {
 	boolean plantada;
 	int ticksParaDisparo; // Cuántos frames esperar entre disparos
 	int ticksActuales;
+	
 	public Planta(double x, double y, Entorno e) {
 		this.x = x;
 		this.y = y;
@@ -26,11 +27,11 @@ public class Planta {
 		this.ticksActuales = 0;		
 	}
 	
-	public void dibujar() {
-		if(seleccionada) {
-			e.dibujarImagen(imagenSeleccionada, x, y, 0, 0.092);
+	public void dibujar() {		//dibuja la planta en el entorno
+		if(seleccionada) {		//si la planta esta seleccionada, dibuja la imagen de seleccion
+			e.dibujarImagen(imagenSeleccionada, x, y, 0, 0.092);	//escala un poco mas grande para que se note la seleccion
 		}
-		e.dibujarImagen(imagen, x, y, 0, escala);
+		e.dibujarImagen(imagen, x, y, 0, escala); //dibuja la planta normal
 	}
 	
 	public double distancia(double x1, double y1, double x2, double y2) {
