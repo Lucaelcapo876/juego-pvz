@@ -16,7 +16,6 @@ public class Juego extends InterfaceJuego
 	Papa[] papas;
 	Explosion[] explosiones;
 	BarraSup estadoHud; // Barra de estado superior
-
 	
 	// Variables de estado del juego
 	int estadoJuego; 
@@ -73,14 +72,15 @@ public class Juego extends InterfaceJuego
 		
 		// Valores iniciales del juego
 		this.estadoJuego = jugando;			// Estado inicial: jugando
+
 		this.totalEnemigos = 100;			// Total de enemigos a crear
 		this.enemigosEliminados = 0;		// Enemigos eliminados inicialmente en 0
-		
 		this.enemigosRestantesPorCrear = this.totalEnemigos;	// Enemigos restantes por crear
 		this.tiempoJuego = 0;
+
 		this.ticksProximaPlanta = 0;
 		this.ticksProximaNuez = 0;
-		
+		this.ticksProximaPapa = 0;
 		
 		// Inicializar lo que haga falta para el juego
 		// ...
@@ -596,7 +596,7 @@ public class Juego extends InterfaceJuego
 		// Dibujar y actualizar explosiones activas
 		for (int i = 0; i < explosiones.length; i++) {
 			if (explosiones[i] != null) {
-				explosiones[i].dibujar(entorno);
+				explosiones[i].dibujar();
 				if (explosiones[i].termino()) {
 					explosiones[i] = null;
 				}
@@ -730,12 +730,12 @@ public class Juego extends InterfaceJuego
 		return false; // No hay plantas esperando
 	}
 
-	private void eliminarZombiesAlrededor(int x, int y, int rango) {
+	private void eliminarZombiesAlrededor(int x, int y, int rango) {	// Elimina los zombies dentro del rango especificado alrededor de la posición (x, y)
     for (int z = 0; z < zombies.length; z++) {
         if (zombies[z] == null) continue;
 
         // casilla del zombie
-        int zx = cua.cercano(zombies[z].x, zombies[z].y).x;
+        int zx = cua.cercano(zombies[z].x, zombies[z].y).x;				
         int zy = cua.cercano(zombies[z].x, zombies[z].y).y;
 
 		// Si el zombie está dentro del rango
@@ -755,11 +755,11 @@ public class Juego extends InterfaceJuego
 
 	// Verifica si el jugador perdió
 	private void chequearDerrota() {				// Verifica si el jugador perdió
-		for (int z = 0; z < zombies.length; z++) {		// Recorre los zombies
+		for (int z = 0; z < zombies.length; z++) {		
 		    if (zombies[z] != null) {					// Si el zombie existe
 		        if (zombies[z].x < 60) {					// Si el zombie llega a los regalos
 		            this.estadoJuego = perdido;				// El jugador perdió
-		            return; 								// El juego terminó
+		            return; 								
 				}
 			}
 		}

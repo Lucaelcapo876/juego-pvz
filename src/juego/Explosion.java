@@ -18,7 +18,7 @@ public class Explosion {
         this.ticksRestantes = 60; // Duración de la explosión en ticks
     }
 
-    public void dibujar(Entorno e) {
+    public void dibujar() {
         if (ticksRestantes > 0) {
             e.dibujarImagen(imagen, x, y, 0, escala);
             ticksRestantes--;

@@ -10,8 +10,6 @@ public class Papa {
 	Entorno e;
 	boolean seleccionada;
 	boolean plantada;
-    double radio;
-    int daño;
 
     public Papa(double x, double y, Entorno e) {
         this.x = x;
@@ -20,6 +18,8 @@ public class Papa {
         this.escala = 0.075;
         this.imagen = Herramientas.cargarImagen("papa.png");
         this.imagenSeleccionada = Herramientas.cargarImagen("papaSeleccionada.png");
+		this.seleccionada = false;
+		this.plantada = false;
     }
 
     public void dibujar() {
