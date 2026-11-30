@@ -18,7 +18,6 @@ Implementación en **Java** del clásico videojuego de estrategia *Tower Defense
 El diseño del sistema desacopla el motor de renderizado de la lógica de comportamiento de plantas, proyectiles y enemigos dentro de la carpeta `/src`:
 
 ![Vista del Juego](docs/captura-pvz.png)
-*(Nota: Si sacás una captura del juego corriendo y la subís a una carpeta `docs/` con el nombre `captura-pvz.png`, se va a mostrar acá igual que tu diagrama en el proyecto de plantas).*
 
 ## ⚙️ Cómo ejecutarlo
 1. Clonar el repositorio:
